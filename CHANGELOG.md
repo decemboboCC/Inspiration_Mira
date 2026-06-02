@@ -4,6 +4,16 @@ All notable changes to the Inspiration Smart Search skill ecosystem are document
 
 ---
 
+## [v2.4] - 2026-06-02
+
+### inspiration-smart-search
+- **Changed**: Merged `competitive-ad-html-report` into main skill package — `generate_report.py` now lives alongside SKILL.md in the same zip
+- **Changed**: Call path updated from external skill path to `$SKILL_DIR/generate_report.py` (relative to skill install directory)
+- **Added**: Multi-signal joint interpretation rule (v2.3 carry-over)
+- **Note**: HTML rendering logic remains decoupled in `generate_report.py` — change HTML styles by editing only that file, without touching SKILL.md
+
+---
+
 ## [v2.3] - 2026-06-02
 
 ### inspiration-smart-search

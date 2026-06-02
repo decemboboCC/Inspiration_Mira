@@ -201,19 +201,25 @@ Q5. 时间窗(Time) — 看多久内的 case?
 
 ⛔ **本 skill 的最终交付物必须是单文件 HTML 报告**,不再生成 Feishu 文档/Sheet/Bitable。
 
-### 6.1 生成方式 — 调用 `competitive-ad-html-report` Skill
+### 6.1 生成方式 — 调用内置 `generate_report.py` 模块
 
-HTML 报告的视觉模板和渲染逻辑由独立的 **`competitive-ad-html-report`** skill 维护。本 skill 负责：
+HTML 报告的视觉模板和渲染逻辑由本 skill 包内的 **`generate_report.py`** 独立维护。主 SKILL.md 负责数据采集和分析逻辑,`generate_report.py` 负责 HTML 渲染。二者解耦:
+- **改数据/分析逻辑** → 改 SKILL.md
+- **改 HTML 样式/模板/交互** → 只改 `generate_report.py`
+
+本 skill 的执行流程：
 1. 准备数据（themes / cases / media / filter_groups 等）
 2. 将数据写入 JSON 文件
-3. 调用 `competitive-ad-html-report` skill 的 `run.sh` / `generate_report.py` 生成 HTML
+3. 调用 `generate_report.py` 生成 HTML
 
 #### 调用方式
 
 ```bash
-# SKILL_DIR = /data/plugins/custom/skills/competitive-ad-html-report
+# SKILL_DIR = 本 skill 所在目录(即 SKILL.md 同级)
 python3 "$SKILL_DIR/generate_report.py" input.json
 ```
+
+> ⚠️ `$SKILL_DIR` 在运行时解析为本 skill 的安装路径。不要硬编码绝对路径。
 
 #### 输入 JSON Schema
 
@@ -274,7 +280,7 @@ python3 "$SKILL_DIR/generate_report.py" input.json
 
 ### 6.3 扩展说明
 
-`competitive-ad-html-report` skill 独立迭代,样式/模板变更不影响本 skill 的数据采集和分析逻辑。未来如需调整 HTML 视觉(配色/字体/卡片/交互),只需更新该 skill 的 `generate_report.py`。
+`generate_report.py` 与 SKILL.md 打包在同一个 skill zip 中,但逻辑独立。未来如需调整 HTML 视觉(配色/字体/卡片/交互),只需更新 `generate_report.py` 并重新打包部署,无需改动 SKILL.md 中的数据采集和分析逻辑。
 
 ---
 
@@ -295,8 +301,8 @@ python3 "$SKILL_DIR/generate_report.py" input.json
    - ⭐ **联合解读**:必须同时读取该 case 记录中的**文字描述/评论信息** + **图片&视频内容**,二者结合才能完整理解 case 的手法、上下文和意图。禁止只看附件不看文字,也禁止只看文字不看附件。
 9. 跨 case 归纳 3-5 条共性 patterns(case ≥ 5 时)→ 组装 themes
 10. 准备 input.json(themes/cases/media/filter_groups/report_title/report_deck/output_path)
-11. 调用 competitive-ad-html-report skill:
-    python3 /data/plugins/custom/skills/competitive-ad-html-report/generate_report.py input.json
+11. 调用内置 generate_report.py 生成 HTML:
+    python3 "$SKILL_DIR/generate_report.py" input.json
 12. 上传生成的 HTML → 返回 URL 给用户
 ```
 
@@ -328,7 +334,7 @@ python3 "$SKILL_DIR/generate_report.py" input.json
 7. **样本透明**:HTML 头部必须回显"X cases / Y candidates / 数据源版本",让用户能反推筛选漏斗。
 8. **默认值透明**:任何默认值(时间窗、不限维度等)必须在确认块和 HTML 头部明示。
 9. **不凑数**:不允许用模型记忆/外部资讯/已下线 case 补足数量。
-10. **HTML 渲染解耦**:HTML 视觉模板由 `competitive-ad-html-report` skill 独立维护;本 skill 只负责数据准备和 JSON 组装,不要在本 skill 中硬编码 HTML/CSS。
+10. **HTML 渲染解耦**:HTML 视觉模板由同包内的 `generate_report.py` 独立维护;SKILL.md 只负责数据准备和 JSON 组装。改 HTML 样式 → 只改 `generate_report.py`;改数据/分析逻辑 → 只改 SKILL.md。
 11. **多信号联合解读**:解读每个 case 时,必须同时结合记录中的文字描述/评论 + 附件图片&视频内容进行联合分析。禁止只看其中一种信号就下结论。文字提供上下文和意图说明,图片/视频提供具体手法细节,二者缺一不可。
 
 ---
