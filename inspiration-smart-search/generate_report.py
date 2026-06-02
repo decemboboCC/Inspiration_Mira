@@ -16,13 +16,17 @@ def render_case_card(cid: str, case: Dict, media: Dict) -> str:
     has_video = "video" in media[cid]
     m = media[cid]
 
+    copy_icon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 11V3a1.5 1.5 0 011.5-1.5H11"/></svg>'
+    copy_btn = f'<button class="copy-btn" data-type="{"video" if has_video else "image"}" aria-label="Copy media">{copy_icon}<span class="copy-label">Copy</span></button>'
+
     if has_video:
         media_html = f"""
         <video class="phone-video" muted loop playsinline preload="none"
                poster="{m['poster']}" data-src="{m['video']}"></video>
-        <span class="badge badge-video"><svg width="8" height="8" viewBox="0 0 8 8"><polygon points="1,0 7,4 1,8" fill="currentColor"/></svg>VIDEO</span>"""
+        <span class="badge badge-video"><svg width="8" height="8" viewBox="0 0 8 8"><polygon points="1,0 7,4 1,8" fill="currentColor"/></svg>VIDEO</span>
+        {copy_btn}"""
     else:
-        media_html = f'<img class="phone-img" src="{m["poster"]}" alt="{case["brand"]}" loading="lazy" /><span class="badge badge-image">IMAGE</span>'
+        media_html = f'<img class="phone-img" src="{m["poster"]}" alt="{case["brand"]}" loading="lazy" /><span class="badge badge-image">IMAGE</span>{copy_btn}'
 
     return f"""
       <article class="case" data-cid="{cid.upper()}">
@@ -114,24 +118,25 @@ def generate_html(
     font-size: 15px; line-height: 1.65;
   }}
 
-  .wrap {{ max-width: 1200px; margin: 0 auto; padding: 0 64px; }}
+  .wrap {{ max-width: 1400px; margin: 0 auto; padding: 0 64px; }}
   @media (max-width: 900px) {{ .wrap {{ padding: 0 24px; }} }}
+  @media (max-width: 480px) {{ .wrap {{ padding: 0 16px; }} }}
 
   /* ---------- Hero ---------- */
   .hero {{
     padding: 80px 0 48px;
     border-bottom: 1px solid var(--border);
   }}
+  @media (max-width: 480px) {{ .hero {{ padding: 48px 0 32px; }} }}
   .eyebrow {{
     font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
     color: var(--text-mute); font-weight: 600;
   }}
   h1 {{
     margin: 16px 0 16px;
-    font-size: 52px; line-height: 1.08;
+    font-size: clamp(28px, 5vw, 52px); line-height: 1.08;
     letter-spacing: -.025em; font-weight: 700;
   }}
-  @media (max-width: 900px) {{ h1 {{ font-size: 36px; }} }}
   .deck {{
     max-width: 720px;
     color: var(--text-dim); font-size: 17px; line-height: 1.65;
@@ -177,6 +182,7 @@ def generate_html(
     padding: 80px 0;
     border-bottom: 1px solid var(--border);
   }}
+  @media (max-width: 480px) {{ .theme {{ padding: 48px 0; }} }}
   .theme:last-child {{ border-bottom: none; }}
   .theme-head {{
     display: grid;
@@ -185,16 +191,15 @@ def generate_html(
     margin-bottom: 56px;
   }}
   @media (max-width: 900px) {{
-    .theme-head {{ grid-template-columns: 1fr; gap: 12px; }}
+    .theme-head {{ grid-template-columns: 1fr; gap: 12px; margin-bottom: 36px; }}
   }}
   .theme-num {{
-    font-size: 140px; line-height: 1; font-weight: 700;
+    font-size: clamp(72px, 10vw, 140px); line-height: 1; font-weight: 700;
     color: var(--num); letter-spacing: -.05em;
     font-variant-numeric: tabular-nums;
   }}
-  @media (max-width: 900px) {{ .theme-num {{ font-size: 88px; }} }}
   .theme-title {{
-    margin: 0 0 16px; font-size: 28px; line-height: 1.25;
+    margin: 0 0 16px; font-size: clamp(20px, 2.5vw, 28px); line-height: 1.25;
     font-weight: 700; letter-spacing: -.015em;
   }}
   .theme-lead {{
@@ -211,10 +216,9 @@ def generate_html(
   /* ---------- Case grid inside a theme ---------- */
   .theme-cases {{
     display: grid; gap: 48px 32px;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   }}
-  @media (max-width: 900px) {{ .theme-cases {{ grid-template-columns: repeat(2, 1fr); }} }}
-  @media (max-width: 600px) {{ .theme-cases {{ grid-template-columns: 1fr; }} }}
+  @media (max-width: 480px) {{ .theme-cases {{ gap: 36px 16px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }} }}
 
   .case {{ display: flex; flex-direction: column; }}
   .phone {{
@@ -225,6 +229,7 @@ def generate_html(
     overflow: hidden;
     cursor: pointer;
   }}
+  @media (max-width: 480px) {{ .phone {{ border-radius: 12px; }} }}
   .phone-img,
   .phone-video {{
     position: absolute; inset: 0;
@@ -261,6 +266,39 @@ def generate_html(
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
   }}
 
+  /* ---------- Copy button ---------- */
+  .copy-btn {{
+    position: absolute; top: 10px; right: 10px;
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 28px; padding: 0 10px;
+    border-radius: 999px;
+    border: none; cursor: pointer;
+    font-size: 10px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.92);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.10), inset 0 0 0 1px rgba(0,0,0,0.06);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 3;
+    opacity: 0;
+    transition: opacity .2s, transform .15s, background .15s;
+    transform: translateY(-4px);
+  }}
+  .phone:hover .copy-btn {{
+    opacity: 1; transform: translateY(0);
+  }}
+  .copy-btn:hover {{
+    background: var(--text); color: #fff;
+  }}
+  .copy-btn:active {{
+    transform: scale(.95);
+  }}
+  .copy-btn.copied {{
+    background: #10b981; color: #fff;
+  }}
+  .copy-btn svg {{ display: block; width: 12px; height: 12px; }}
+
   .case-caption {{
     margin-top: 24px;
     font-size: 11px; font-weight: 600; letter-spacing: .14em;
@@ -283,6 +321,7 @@ def generate_html(
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
     color: var(--text-mute); font-size: 12px;
   }}
+  @media (max-width: 480px) {{ footer {{ padding: 32px 0 48px; flex-direction: column; }} }}
   footer a {{ color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 1px; }}
   footer a:hover {{ border-bottom-color: var(--text); }}
   footer code {{ font-size: 11px; color: var(--text-dim); }}
@@ -310,7 +349,7 @@ def generate_html(
   <!-- ============ FOOTER ============ -->
   <footer>
     <div>Data · <a href="{footer_source_link}" target="_blank" rel="noopener">{footer_source_text} ↗</a></div>
-    <div>inspiration-smart-search v2.1 · Generated {Path(__file__).stat().st_ctime:.0f|formatdate('YYYY-MM-DD')}</div>
+    <div>inspiration-smart-search v2.1 · Generated {__import__('datetime').date.today().isoformat()}</div>
   </footer>
 
 </div>
@@ -328,6 +367,65 @@ def generate_html(
     }});
     card.addEventListener('mouseleave', () => {{
       v.pause();
+    }});
+  }});
+
+  // --- Copy logic: execCommand with contenteditable (paste to Feishu Docs) ---
+  function getMediaSrc(phone, type) {{
+    if (type === 'video') {{
+      const video = phone.querySelector('video.phone-video');
+      if (video && video.readyState >= 2 && video.videoWidth > 0) {{
+        const c = document.createElement('canvas');
+        c.width = video.videoWidth;
+        c.height = video.videoHeight;
+        c.getContext('2d').drawImage(video, 0, 0);
+        return c.toDataURL('image/png');
+      }}
+      return video ? video.getAttribute('poster') : null;
+    }}
+    const img = phone.querySelector('img.phone-img');
+    return img ? img.src : null;
+  }}
+
+  function copyImageToClipboard(dataURI) {{
+    const container = document.createElement('div');
+    container.contentEditable = 'true';
+    container.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+    const img = document.createElement('img');
+    img.src = dataURI;
+    container.appendChild(img);
+    document.body.appendChild(container);
+    const range = document.createRange();
+    range.selectNodeContents(container);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    container.focus();
+    let ok = false;
+    try {{ ok = document.execCommand('copy'); }} catch(e) {{}}
+    sel.removeAllRanges();
+    document.body.removeChild(container);
+    return ok;
+  }}
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {{
+    btn.addEventListener('click', async (e) => {{
+      e.stopPropagation();
+      e.preventDefault();
+      const phone = btn.closest('.phone');
+      const type = btn.dataset.type;
+      const label = btn.querySelector('.copy-label');
+      const src = getMediaSrc(phone, type);
+      if (!src) {{ label.textContent = 'N/A'; setTimeout(() => {{ label.textContent = 'Copy'; }}, 2000); return; }}
+
+      const ok = copyImageToClipboard(src);
+      if (ok) {{
+        label.textContent = 'Copied!';
+        btn.classList.add('copied');
+      }} else {{
+        label.textContent = 'Failed';
+      }}
+      setTimeout(() => {{ label.textContent = 'Copy'; btn.classList.remove('copied'); }}, 2000);
     }});
   }});
 </script>
