@@ -1,0 +1,52 @@
+{
+  "themes": [
+    {
+      "n": "01",
+      "title": "半屏 / Inline · 决策点后移",
+      "lead": "不要让用户先跳出广告位才能获得下一步信息;把 “看一眼下一层” 的成本压到几乎为 0,跳转流失就被结构性消除。",
+      "case_ids": ["c98", "c95", "c89"]
+    },
+    {
+      "n": "02",
+      "title": "广告位即货架 · 首屏多 SKU",
+      "lead": "把 PLP / 分类页折叠进广告位本身。用户在 Feed / IAB 首屏就能扫到 4-20 个 SKU,跳过传统电商的浏览-筛选-详情三层结构。",
+      "case_ids": ["c105", "c107"]
+    }
+  ],
+  "cases": {
+    "c105": {
+      "platform": "FACEBOOK",
+      "brand": "Jellycat",
+      "title": "Carousel 首屏铺 4 个 SKU + 召回角标",
+      "desc": "Carousel 在 Feed 首屏直接铺出 4 个 SKU,叠加 “BACK-ON-SITE” retargeting 角标——把浏览页和召回提示一次性折叠进广告位,IAB 之后直达 PDP。"
+    },
+    "c98": {
+      "platform": "INSTAGRAM",
+      "brand": "Blue Bottle Coffee",
+      "title": "Shop Now 拉起半屏 Sheet",
+      "desc": "Shop Now 点击后弹半屏 sheet,原 Feed 仍可见——用户能 “看一眼下一层” 再决定是否进入全屏 IAB,跳转决策点被结构性后移。"
+    }
+  },
+  "media": {
+    "c105": {
+      "poster": "/path/to/c105_cover.jpg",
+      "video": "/path/to/c105_facebook_infeed.mp4"
+    },
+    "c98": {
+      "poster": "/path/to/c98_cover.jpg",
+      "video": "/path/to/c98_ins_halfsheet.mp4"
+    }
+  },
+  "filter_groups": [
+    ["USER",       "Q1", ["不限"]],
+    ["ADVERTISER", "Q2", ["电商单品牌"]],
+    ["CREATIVE",   "Q3", ["不限"]],
+    ["PRODUCT",    "Q4", ["实物商品"]],
+    ["TIME",       "Q5", ["近 30 天"]]
+  ],
+  "footer_source_link": "https://www.larksuite.com/im/chat/oc_2ddbbae46d89f46a2bc7ea9077967f39",
+  "footer_source_text": "飞书群「Ads Journey Case Collection」",
+  "report_title": "广告体验如何缩短链路",
+  "report_deck": "近 <b>30 天</b>共新增 <b>19</b> 条竞品案例(数据源 Lark Base,全量 108 条)。本次按下方 5 项条件命中 <b>5</b> 条强相关样本,围绕 “如何把广告 → 转化的链路压短” 这一命题,提炼出 <b>4</b> 个可复用方向。",
+  "output_path": "/path/to/output/report.html"
+}
